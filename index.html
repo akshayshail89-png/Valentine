@@ -1,0 +1,229 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Proposal.exe</title>
+    <style>
+        * { 
+            box-sizing: border-box; 
+            -webkit-tap-highlight-color: transparent; 
+            touch-action: manipulation;
+        }
+        
+        body { 
+            background-color: #0a0a0a; 
+            color: #ffffff; 
+            font-family: -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            height: 100dvh;
+            margin: 0; 
+            overflow: hidden; 
+        }
+
+        /* Background Animation Layer */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        #container { 
+            background: rgba(26, 26, 26, 0.9); 
+            border: 2px solid #ff4d6d; 
+            padding: 30px; 
+            width: 88%; 
+            max-width: 360px; 
+            border-radius: 28px; 
+            text-align: center; 
+            box-shadow: 0 0 30px rgba(255, 77, 109, 0.2); 
+            position: relative;
+            z-index: 10;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .terminal-text { 
+            font-family: 'Courier New', monospace; 
+            color: #ff4d6d; 
+            font-size: 15px; 
+            text-align: left; 
+            margin-bottom: 25px; 
+            line-height: 1.6;
+            min-height: 150px;
+            text-shadow: 0 0 8px rgba(255, 77, 109, 0.5);
+        }
+
+        .btn-group { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 15px; 
+        }
+
+        button { 
+            width: 100%; 
+            padding: 18px; 
+            border-radius: 18px; 
+            border: none; 
+            font-weight: 800; 
+            font-size: 18px; 
+            cursor: pointer;
+            transition: transform 0.1s ease;
+        }
+
+        #yes-btn { 
+            background: linear-gradient(45deg, #ff4d6d, #ff758c); 
+            color: white; 
+            box-shadow: 0 5px 20px rgba(255, 77, 109, 0.4);
+        }
+
+        #no-btn { 
+            background-color: #2a2a2a; 
+            color: #888; 
+            font-size: 14px;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .success-screen { 
+            display: none; 
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+        }
+
+        .heart-icon { font-size: 70px; margin-bottom: 15px; animation: pulse 0.8s infinite; }
+        
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.15); } 100% { transform: scale(1); } }
+        @keyframes popIn { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: scale(1); } }
+    </style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<div id="container">
+    <div id="proposal-view">
+        <div class="terminal-text" id="typewriter"></div>
+        <div class="btn-group" id="actions" style="visibility: hidden;">
+            <button id="yes-btn" onclick="celebrate()">Of course yes baby! ❤️</button>
+            <button id="no-btn" ontouchstart="dodge(event)" onmouseover="dodge(event)">Bhad me jao</button>
+        </div>
+    </div>
+
+    <div id="success-view" class="success-screen">
+        <div class="heart-icon">❤️</div>
+        <h2 id="final-heading" style="color: #ff4d6d; margin: 10px 0; font-size: 24px;"></h2>
+        <p style="color: #ccc; font-size: 17px; line-height: 1.5;">System status: Happiest ever.<br>See you on Valentine's Day! ✨</p>
+    </div>
+</div>
+
+<script>
+    // --- Typewriter & Logic ---
+    const script = [
+        ">> USER_ID: MY_LOVE",
+        ">> initializing_love_protocol...",
+        ">> ACCESS_LEVEL: ROOT",
+        ">> Target: My Favorite Person",
+        ">> EXEC_PROPOSAL...",
+        ">> Will you be my Valentine?"
+    ];
+
+    const yesOptions = ["Yes! ❤️", "A thousand times YES!", "Main tumhari hoon! 🥰", "Forever yes! 🥂"];
+    let l = 0, c = 0, y = 0;
+
+    function type() {
+        if (l < script.length) {
+            if (c < script[l].length) {
+                document.getElementById("typewriter").innerHTML += script[l].charAt(c);
+                c++;
+                setTimeout(type, 40);
+            } else {
+                document.getElementById("typewriter").innerHTML += "<br>";
+                l++; c = 0;
+                setTimeout(type, 700);
+            }
+        } else {
+            document.getElementById("actions").style.visibility = "visible";
+            setInterval(() => {
+                y = (y + 1) % yesOptions.length;
+                document.getElementById("yes-btn").innerText = yesOptions[y];
+            }, 2000);
+        }
+    }
+
+    function dodge(e) {
+        if (e.type === 'touchstart') e.preventDefault();
+        const btn = document.getElementById('no-btn');
+        const maxX = window.innerWidth - btn.offsetWidth - 30;
+        const maxY = window.innerHeight - btn.offsetHeight - 30;
+        btn.style.position = 'fixed';
+        btn.style.left = Math.random() * maxX + 'px';
+        btn.style.top = Math.random() * maxY + 'px';
+    }
+
+    function celebrate() {
+        const text = document.getElementById("yes-btn").innerText;
+        document.getElementById("proposal-view").style.display = "none";
+        document.getElementById("final-heading").innerText = text;
+        document.getElementById("success-view").style.display = "block";
+        partyMode = true; // Speed up the background hearts
+    }
+
+    // --- Background Hearts Animation ---
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let partyMode = false;
+
+    function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const hearts = [];
+    class Heart {
+        constructor() {
+            this.reset();
+        }
+        reset() {
+            this.x = Math.random() * canvas.width;
+            this.y = canvas.height + 20;
+            this.size = Math.random() * 15 + 10;
+            this.speed = Math.random() * 2 + 1;
+            this.opacity = Math.random() * 0.5 + 0.1;
+        }
+        update() {
+            this.y -= partyMode ? this.speed * 4 : this.speed;
+            if (this.y < -20) this.reset();
+        }
+        draw() {
+            ctx.fillStyle = partyMode ? `rgba(255, 77, 109, ${this.opacity + 0.3})` : `rgba(255, 255, 255, ${this.opacity})`;
+            ctx.font = `${this.size}px Arial`;
+            ctx.fillText('❤️', this.x, this.y);
+        }
+    }
+
+    for (let i = 0; i < 20; i++) hearts.push(new Heart());
+
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        hearts.forEach(h => {
+            h.update();
+            h.draw();
+        });
+        requestAnimationFrame(animate);
+    }
+
+    window.onload = () => {
+        type();
+        animate();
+    };
+</script>
+
+</body>
+</html>
